@@ -1,0 +1,36 @@
+{# Carte d'une opportunite. Attend la variable `deal`. #}
+<div class="card mi-card mi-deal h-100 border-{{ deal.grade_color }}">
+  <div class="card-body">
+    <div class="d-flex justify-content-between align-items-start mb-2">
+      <h3 class="h6 mb-0 text-truncate" title="{{ deal.title }}">{{ deal.title }}</h3>
+      <span class="badge text-bg-{{ deal.grade_color }}">{{ deal.opportunity_score }}/100</span>
+    </div>
+    <dl class="row mb-2 small">
+      <dt class="col-6 text-body-secondary fw-normal">Prix</dt>
+      <dd class="col-6 text-end fw-semibold">{{ deal.price | money }}</dd>
+      <dt class="col-6 text-body-secondary fw-normal">Marche</dt>
+      <dd class="col-6 text-end">{{ deal.market_price | money }}</dd>
+      <dt class="col-6 text-body-secondary fw-normal">Remise</dt>
+      <dd class="col-6 text-end {% if deal.discount_percentage > 0 %}text-success{% else %}text-danger{% endif %}">
+        {{ deal.discount_percentage }} %
+      </dd>
+      <dt class="col-6 text-body-secondary fw-normal">Benefice estime</dt>
+      <dd class="col-6 text-end">{{ deal.estimated_profit | money }}</dd>
+      <dt class="col-6 text-body-secondary fw-normal">Ville</dt>
+      <dd class="col-6 text-end">{{ deal.location or '-' }}</dd>
+    </dl>
+    <p class="small text-body-secondary mb-3">
+      {{ deal.grade }} &middot; {{ deal.seller_name or 'vendeur inconnu' }}
+      {% if deal.condition %}&middot; {{ deal.condition | replace('_', ' ') }}{% endif %}
+    </p>
+    <div class="d-flex gap-2">
+      {% if deal.id %}
+        <a class="btn btn-sm btn-outline-primary" href="/listing/{{ deal.id }}">Voir l'annonce</a>
+      {% endif %}
+      {% if result and result.analysis_id %}
+        <button class="btn btn-sm btn-outline-secondary js-ai-analysis"
+                data-analysis-id="{{ result.analysis_id }}">Analyse IA</button>
+      {% endif %}
+    </div>
+  </div>
+</div>

@@ -1,0 +1,29 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+env/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Secrets et configuration locale
+.env
+
+# Base de donnees locale
+data/*.db
+data/*.db-journal
+data/*.db-wal
+data/*.db-shm
+data/*.sqlite3
+
+# Journaux
+logs/*.log
+
+# Systeme
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/

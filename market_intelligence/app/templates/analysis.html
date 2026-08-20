@@ -1,0 +1,99 @@
+{% extends "base.html" %}
+{% block title %}Tableau de bord - {{ result.parameters.query }}{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-3">
+  <div>
+    <h1 class="h4 mb-1">Tableau de bord &middot; {{ result.parameters.query }}</h1>
+    <p class="text-body-secondary small mb-0">
+      Analyse #{{ analysis_id }} &middot; {{ result.parameters.location or 'Toutes les villes' }}
+    </p>
+  </div>
+  <a class="btn btn-outline-secondary btn-sm"
+     href="/search?query={{ result.parameters.query | urlencode }}&location={{ result.parameters.location or '' | urlencode }}">
+    <i class="bi bi-arrow-repeat"></i> Relancer la recherche
+  </a>
+</div>
+
+{% include "_kpis.html" %}
+
+<div class="row g-3 mt-1">
+  <div class="col-lg-7">
+    <div class="card mi-card h-100"><div class="card-body">
+      <h2 class="h6 mb-3">Distribution des prix</h2>
+      <canvas id="priceDistributionChart" height="150"
+              data-chart='{{ result.stats.distribution | tojson }}'></canvas>
+    </div></div>
+  </div>
+  <div class="col-lg-5">
+    <div class="card mi-card h-100"><div class="card-body">
+      <h2 class="h6 mb-3">Concurrence</h2>
+      <canvas id="competitionChart" height="220"
+              data-chart='{{ result.competition.components | tojson }}'></canvas>
+    </div></div>
+  </div>
+  <div class="col-lg-6">
+    <div class="card mi-card h-100"><div class="card-body">
+      <h2 class="h6 mb-3">Prix par ville</h2>
+      <canvas id="priceByCityChart" height="200"
+              data-chart='{{ result.stats.price_by_city | tojson }}'></canvas>
+    </div></div>
+  </div>
+  <div class="col-lg-6">
+    <div class="card mi-card h-100"><div class="card-body">
+      <h2 class="h6 mb-3">Evolution des prix</h2>
+      <canvas id="priceHistoryChart" height="200"
+              data-chart='{{ result.stats.price_history | tojson }}'></canvas>
+    </div></div>
+  </div>
+</div>
+
+<div class="row g-3 mt-1">
+  <div class="col-lg-6">
+    <div class="card mi-card h-100"><div class="card-body">
+      <h2 class="h6 mb-3">Rentabilite calculee</h2>
+      <table class="table table-sm mb-0">
+        <tbody>
+          <tr><th class="fw-normal text-body-secondary">Cout total</th>
+              <td class="text-end">{{ result.profitability.total_cost | money }}</td></tr>
+          <tr><th class="fw-normal text-body-secondary">Prix de revente attendu</th>
+              <td class="text-end">{{ result.profitability.expected_selling_price | money }}</td></tr>
+          <tr><th class="fw-normal text-body-secondary">Benefice brut</th>
+              <td class="text-end">{{ result.profitability.gross_profit | money }}</td></tr>
+          <tr><th class="fw-normal text-body-secondary">Marge</th>
+              <td class="text-end">{{ result.profitability.profit_margin }} %</td></tr>
+          <tr><th class="fw-normal text-body-secondary">ROI</th>
+              <td class="text-end">{{ result.profitability.roi }} %</td></tr>
+          <tr><th class="fw-normal text-body-secondary">Prix d'achat conseille</th>
+              <td class="text-end">{{ result.profitability.recommended_buy_price | money }}</td></tr>
+        </tbody>
+      </table>
+      <p class="small text-body-secondary mt-2 mb-0">{{ result.profitability.verdict }}</p>
+    </div></div>
+  </div>
+  <div class="col-lg-6">
+    <div class="card mi-card h-100"><div class="card-body">
+      <div class="d-flex justify-content-between align-items-center mb-3">
+        <h2 class="h6 mb-0">Analyse IA</h2>
+        <button class="btn btn-sm btn-primary js-ai-analysis" data-analysis-id="{{ analysis_id }}">
+          <i class="bi bi-stars"></i> Lancer l'analyse
+        </button>
+      </div>
+      {% if not ai_enabled %}
+        <div class="alert alert-secondary py-2 small mb-3"><strong>AI Analysis unavailable</strong> &mdash;
+          configurez <code>GOOGLE_API_KEY</code> pour le commentaire qualitatif.</div>
+      {% endif %}
+      <div id="aiResult" class="mi-ai-result"></div>
+    </div></div>
+  </div>
+</div>
+
+<h2 class="h5 mt-4 mb-3">Meilleures opportunites</h2>
+<div class="row g-3">
+  {% for deal in result.best_deals[:9] %}
+    <div class="col-md-6 col-xl-4">{% include "_deal_card.html" %}</div>
+  {% else %}
+    <div class="col-12"><div class="alert alert-info mb-0">Aucune opportunite identifiee.</div></div>
+  {% endfor %}
+</div>
+{% endblock %}
