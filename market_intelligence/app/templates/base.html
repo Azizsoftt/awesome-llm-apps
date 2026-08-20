@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="fr" data-bs-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}{{ app_name }}{% endblock %}</title>
+
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css">
+  {% block head_extra %}{% endblock %}
+  <link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body>
+<nav class="navbar navbar-expand-lg mi-navbar">
+  <div class="container">
+    <a class="navbar-brand fw-bold" href="/">
+      <i class="bi bi-graph-up-arrow me-1"></i>{{ app_name }}
+    </a>
+    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mainNav"
+            aria-controls="mainNav" aria-expanded="false" aria-label="Menu">
+      <span class="navbar-toggler-icon"></span>
+    </button>
+    <div class="collapse navbar-collapse" id="mainNav">
+      <ul class="navbar-nav me-auto">
+        <li class="nav-item"><a class="nav-link" href="/">Recherche</a></li>
+        <li class="nav-item"><a class="nav-link" href="/listings">Annonces</a></li>
+        <li class="nav-item"><a class="nav-link" href="/best-deals">Meilleures affaires</a></li>
+        <li class="nav-item"><a class="nav-link" href="/map">Carte</a></li>
+        <li class="nav-item"><a class="nav-link" href="/docs" target="_blank" rel="noopener">API</a></li>
+      </ul>
+      <span class="navbar-text small">
+        {% if ai_enabled %}
+          <span class="badge text-bg-success"><i class="bi bi-stars"></i> IA activee</span>
+        {% else %}
+          <span class="badge text-bg-secondary" title="Configurez GOOGLE_API_KEY pour activer l'IA">
+            AI Analysis unavailable
+          </span>
+        {% endif %}
+      </span>
+    </div>
+  </div>
+</nav>
+
+<main class="container py-4">
+  {% block content %}{% endblock %}
+</main>
+
+<footer class="mi-footer">
+  <div class="container d-flex flex-wrap justify-content-between small">
+    <span>{{ app_name }} v{{ app_version }} &middot; {{ country }} &middot; devise {{ currency }}</span>
+    <span>Donnees collectees a titre informatif. Les prix affiches sont des prix demandes.</span>
+  </div>
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+{% block scripts_extra %}{% endblock %}
+<script src="/static/js/app.js"></script>
+{% block scripts %}{% endblock %}
+</body>
+</html>

@@ -1,0 +1,67 @@
+{% extends "base.html" %}
+{% block title %}{{ app_name }} - Recherche{% endblock %}
+
+{% block content %}
+<div class="mi-hero mb-4">
+  <h1 class="h3 mb-1">Analyse de marche des produits d'occasion</h1>
+  <p class="text-body-secondary mb-0">
+    Recherchez un produit, choisissez une ville et un rayon, puis obtenez immediatement
+    les prix du marche, le niveau de concurrence et les meilleures opportunites.
+  </p>
+</div>
+
+{% if error %}
+  <div class="alert alert-danger" role="alert">{{ error }}</div>
+{% endif %}
+
+<div class="card mi-card mb-4">
+  <div class="card-body">
+    {% include "_search_form.html" %}
+  </div>
+</div>
+
+<div class="row g-3">
+  <div class="col-md-4">
+    <div class="card mi-card h-100">
+      <div class="card-body">
+        <h2 class="h6 text-uppercase text-body-secondary">Base locale</h2>
+        <p class="display-6 mb-0">{{ total_listings if total_listings is defined else 0 }}</p>
+        <p class="text-body-secondary mb-0 small">annonces enregistrees</p>
+      </div>
+    </div>
+  </div>
+  <div class="col-md-4">
+    <div class="card mi-card h-100">
+      <div class="card-body">
+        <h2 class="h6 text-uppercase text-body-secondary">Sources</h2>
+        <ul class="list-unstyled mb-0 small">
+          {% for collector in collectors %}
+            <li>
+              {% if collector.available %}
+                <i class="bi bi-check-circle-fill text-success"></i>
+              {% else %}
+                <i class="bi bi-dash-circle text-secondary"></i>
+              {% endif %}
+              {{ collector.label }}
+            </li>
+          {% endfor %}
+        </ul>
+      </div>
+    </div>
+  </div>
+  <div class="col-md-4">
+    <div class="card mi-card h-100">
+      <div class="card-body">
+        <h2 class="h6 text-uppercase text-body-secondary">Exemples</h2>
+        <div class="d-flex flex-wrap gap-1">
+          {% for example in ["iPhone 13", "iPhone 13 128GB", "Samsung S23", "PC Gamer",
+                             "RTX 4060", "Climatiseur 12000 BTU", "Machine a laver", "PS5"] %}
+            <a class="badge text-bg-light text-decoration-none border"
+               href="/search?query={{ example | urlencode }}">{{ example }}</a>
+          {% endfor %}
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,111 @@
+{# Formulaire de recherche reutilise par la page d'accueil et les resultats. #}
+<form class="row g-3" method="get" action="/search" id="searchForm">
+  <div class="col-md-6">
+    <label for="query" class="form-label">Produit</label>
+    <input type="text" class="form-control form-control-lg" id="query" name="query"
+           maxlength="120" required placeholder="iPhone 13 128GB, PC Gamer RTX 4060, Climatiseur 12000 BTU..."
+           value="{{ (form.query if form else '') or '' }}">
+  </div>
+
+  <div class="col-md-3">
+    <label for="category" class="form-label">Categorie</label>
+    <select class="form-select" id="category" name="category">
+      <option value="">Toutes</option>
+      {% for item in categories %}
+        <option value="{{ item }}" {% if form and form.category == item %}selected{% endif %}>{{ item }}</option>
+      {% endfor %}
+    </select>
+  </div>
+
+  <div class="col-md-3">
+    <label for="location" class="form-label">Ville</label>
+    <select class="form-select" id="location" name="location">
+      <option value="">Toutes les villes</option>
+      {% for city in cities %}
+        <option value="{{ city }}"
+          {% if (form and form.location == city) or (not form and city == default_city) %}selected{% endif %}>
+          {{ city }}
+        </option>
+      {% endfor %}
+    </select>
+  </div>
+
+  <div class="col-md-3">
+    <label for="radius_km" class="form-label">Rayon</label>
+    <select class="form-select" id="radius_km" name="radius_km">
+      {% for radius in radius_choices %}
+        <option value="{{ radius }}"
+          {% if (form and form.radius_km == radius) or (not form and radius == default_radius) %}selected{% endif %}>
+          {{ radius }} km
+        </option>
+      {% endfor %}
+    </select>
+  </div>
+
+  <div class="col-md-3">
+    <label for="min_price" class="form-label">Prix minimum</label>
+    <input type="number" min="0" step="10" class="form-control" id="min_price" name="min_price"
+           value="{{ (form.min_price if form and form.min_price is not none else '') }}">
+  </div>
+
+  <div class="col-md-3">
+    <label for="max_price" class="form-label">Prix maximum</label>
+    <input type="number" min="0" step="10" class="form-control" id="max_price" name="max_price"
+           value="{{ (form.max_price if form and form.max_price is not none else '') }}">
+  </div>
+
+  <div class="col-md-3">
+    <label for="condition" class="form-label">Etat</label>
+    <select class="form-select" id="condition" name="condition">
+      {% for value, label in condition_choices %}
+        <option value="{{ value }}"
+          {% if (form and form.condition == value) or (not form and value == 'all') %}selected{% endif %}>
+          {{ label }}
+        </option>
+      {% endfor %}
+    </select>
+  </div>
+
+  <div class="col-12">
+    <div class="accordion" id="costsAccordion">
+      <div class="accordion-item">
+        <h2 class="accordion-header">
+          <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse"
+                  data-bs-target="#costsPanel" aria-expanded="false" aria-controls="costsPanel">
+            <i class="bi bi-calculator me-2"></i> Couts et rentabilite (facultatif)
+          </button>
+        </h2>
+        <div id="costsPanel" class="accordion-collapse collapse" data-bs-parent="#costsAccordion">
+          <div class="accordion-body row g-3">
+            <div class="col-md-3">
+              <label for="purchase_cost" class="form-label">Prix d'achat</label>
+              <input type="number" min="0" step="10" class="form-control" id="purchase_cost"
+                     name="purchase_cost" value="{{ (form.purchase_cost if form and form.purchase_cost is not none else '') }}">
+            </div>
+            <div class="col-md-3">
+              <label for="transport_cost" class="form-label">Transport</label>
+              <input type="number" min="0" step="10" class="form-control" id="transport_cost"
+                     name="transport_cost" value="{{ (form.transport_cost if form and form.transport_cost is not none else '') }}">
+            </div>
+            <div class="col-md-3">
+              <label for="repair_cost" class="form-label">Reparation</label>
+              <input type="number" min="0" step="10" class="form-control" id="repair_cost"
+                     name="repair_cost" value="{{ (form.repair_cost if form and form.repair_cost is not none else '') }}">
+            </div>
+            <div class="col-md-3">
+              <label for="other_costs" class="form-label">Autres couts</label>
+              <input type="number" min="0" step="10" class="form-control" id="other_costs"
+                     name="other_costs" value="{{ (form.other_costs if form and form.other_costs is not none else '') }}">
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-12 d-grid">
+    <button type="submit" class="btn btn-primary btn-lg">
+      <i class="bi bi-search me-1"></i> RECHERCHER
+    </button>
+  </div>
+</form>

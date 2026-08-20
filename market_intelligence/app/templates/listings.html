@@ -1,0 +1,92 @@
+{% extends "base.html" %}
+{% block title %}Annonces collectees{% endblock %}
+
+{% block content %}
+<h1 class="h4 mb-3">Annonces collectees</h1>
+
+<form class="row g-2 align-items-end mb-4" method="get" action="/listings">
+  <div class="col-md-4">
+    <label for="query" class="form-label">Recherche</label>
+    <input type="text" class="form-control" id="query" name="query" maxlength="120"
+           value="{{ form.query }}" placeholder="Mot-cle dans le titre">
+  </div>
+  <div class="col-md-2">
+    <label for="location" class="form-label">Ville</label>
+    <select class="form-select" id="location" name="location">
+      <option value="">Toutes</option>
+      {% for city in cities %}
+        <option value="{{ city }}" {% if form.location == city %}selected{% endif %}>{{ city }}</option>
+      {% endfor %}
+    </select>
+  </div>
+  <div class="col-md-2">
+    <label for="category" class="form-label">Categorie</label>
+    <select class="form-select" id="category" name="category">
+      <option value="">Toutes</option>
+      {% for item in categories %}
+        <option value="{{ item }}" {% if form.category == item %}selected{% endif %}>{{ item }}</option>
+      {% endfor %}
+    </select>
+  </div>
+  <div class="col-md-2">
+    <label for="min_price" class="form-label">Prix min</label>
+    <input type="number" min="0" step="10" class="form-control" id="min_price" name="min_price"
+           value="{{ form.min_price if form.min_price is not none else '' }}">
+  </div>
+  <div class="col-md-2 d-grid">
+    <button class="btn btn-primary" type="submit">Filtrer</button>
+  </div>
+</form>
+
+<div class="row g-3 mb-3">
+  <div class="col-md-3"><div class="card mi-card"><div class="card-body">
+    <div class="mi-kpi-label">Annonces affichees</div>
+    <div class="mi-kpi-value">{{ stats.total_listings }}</div></div></div></div>
+  <div class="col-md-3"><div class="card mi-card"><div class="card-body">
+    <div class="mi-kpi-label">Prix moyen</div>
+    <div class="mi-kpi-value">{{ stats.average_price | money }}</div></div></div></div>
+  <div class="col-md-3"><div class="card mi-card"><div class="card-body">
+    <div class="mi-kpi-label">Prix median</div>
+    <div class="mi-kpi-value">{{ stats.median_price | money }}</div></div></div></div>
+  <div class="col-md-3"><div class="card mi-card"><div class="card-body">
+    <div class="mi-kpi-label">Vendeurs</div>
+    <div class="mi-kpi-value">{{ stats.unique_sellers }}</div></div></div></div>
+</div>
+
+<div class="table-responsive card mi-card">
+  <table class="table table-hover align-middle mb-0">
+    <thead><tr>
+      <th>Annonce</th><th>Ville</th><th>Etat</th><th>Source</th>
+      <th class="text-end">Prix</th><th></th>
+    </tr></thead>
+    <tbody>
+      {% for item in listings %}
+        <tr>
+          <td class="mi-cell-title">{{ item.title }}</td>
+          <td>{{ item.location or '-' }}</td>
+          <td>{{ (item.condition or '-') | replace('_', ' ') }}</td>
+          <td><span class="badge text-bg-light border">{{ item.source }}</span></td>
+          <td class="text-end fw-semibold">{{ item.price | money }}</td>
+          <td class="text-end"><a class="btn btn-sm btn-outline-secondary" href="/listing/{{ item.id }}">Detail</a></td>
+        </tr>
+      {% else %}
+        <tr><td colspan="6" class="text-center text-body-secondary py-4">
+          Aucune annonce en base. Lancez une recherche depuis la page d'accueil.
+        </td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+
+<nav class="mt-3">
+  <ul class="pagination pagination-sm">
+    {% if page > 1 %}
+      <li class="page-item"><a class="page-link" href="?page={{ page - 1 }}&query={{ form.query | urlencode }}">Precedent</a></li>
+    {% endif %}
+    <li class="page-item active"><span class="page-link">{{ page }}</span></li>
+    {% if listings | length == page_size %}
+      <li class="page-item"><a class="page-link" href="?page={{ page + 1 }}&query={{ form.query | urlencode }}">Suivant</a></li>
+    {% endif %}
+  </ul>
+</nav>
+{% endblock %}

@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% block title %}Meilleures affaires{% endblock %}
+
+{% block content %}
+<h1 class="h4 mb-3">BEST DEALS</h1>
+
+<form class="row g-2 align-items-end mb-4" method="get" action="/best-deals">
+  <div class="col-md-6">
+    <label for="query" class="form-label">Produit</label>
+    <input type="text" class="form-control" id="query" name="query" maxlength="120" required
+           placeholder="iPhone 13 128GB" value="{{ form.query or '' }}">
+  </div>
+  <div class="col-md-4">
+    <label for="location" class="form-label">Ville</label>
+    <select class="form-select" id="location" name="location">
+      <option value="">Toutes les villes</option>
+      {% for city in cities %}
+        <option value="{{ city }}" {% if form.location == city %}selected{% endif %}>{{ city }}</option>
+      {% endfor %}
+    </select>
+  </div>
+  <div class="col-md-2 d-grid">
+    <button class="btn btn-primary" type="submit">Classer</button>
+  </div>
+</form>
+
+{% if not form.query %}
+  <div class="alert alert-info">
+    Saisissez un produit pour obtenir les annonces classees par score d'opportunite decroissant.
+  </div>
+{% elif not deals %}
+  <div class="alert alert-warning">Aucune annonce trouvee pour ces criteres.</div>
+{% else %}
+  <p class="text-body-secondary small">
+    Prix de marche estime : <strong>{{ result.stats.estimated_market_price | money }}</strong>
+    &middot; {{ deals | length }} opportunites classees par score decroissant.
+  </p>
+  <div class="row g-3">
+    {% for deal in deals %}
+      <div class="col-md-6 col-xl-4">{% include "_deal_card.html" %}</div>
+    {% endfor %}
+  </div>
+{% endif %}
+{% endblock %}

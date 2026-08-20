@@ -1,0 +1,106 @@
+{% extends "base.html" %}
+{% block title %}
+  {% if listing %}{{ listing.title }}{% elif product %}{{ product.name }}{% else %}Fiche{% endif %}
+{% endblock %}
+
+{% block content %}
+{% if listing %}
+  <nav aria-label="fil d'ariane">
+    <ol class="breadcrumb small">
+      <li class="breadcrumb-item"><a href="/listings">Annonces</a></li>
+      <li class="breadcrumb-item active">Annonce #{{ listing.id }}</li>
+    </ol>
+  </nav>
+
+  <div class="row g-3">
+    <div class="col-lg-7">
+      <div class="card mi-card h-100"><div class="card-body">
+        <h1 class="h5">{{ listing.title }}</h1>
+        <p class="display-6 mb-3">{{ listing.price | money }}</p>
+        <dl class="row small">
+          <dt class="col-4 fw-normal text-body-secondary">Ville</dt><dd class="col-8">{{ listing.location or '-' }}</dd>
+          <dt class="col-4 fw-normal text-body-secondary">Etat</dt>
+          <dd class="col-8">{{ (listing.condition or '-') | replace('_', ' ') }}</dd>
+          <dt class="col-4 fw-normal text-body-secondary">Vendeur</dt>
+          <dd class="col-8">{{ listing.seller_name or '-' }}
+            {% if listing.seller_type %}<span class="badge text-bg-light border">{{ listing.seller_type }}</span>{% endif %}
+          </dd>
+          <dt class="col-4 fw-normal text-body-secondary">Source</dt><dd class="col-8">{{ listing.source }}</dd>
+          <dt class="col-4 fw-normal text-body-secondary">Publiee le</dt>
+          <dd class="col-8">{{ listing.published_at[:10] if listing.published_at else '-' }}</dd>
+          <dt class="col-4 fw-normal text-body-secondary">Collectee le</dt>
+          <dd class="col-8">{{ listing.scraped_at[:10] if listing.scraped_at else '-' }}</dd>
+        </dl>
+        {% if listing.description %}<p class="small">{{ listing.description }}</p>{% endif %}
+        {% if listing.listing_url %}
+          <a class="btn btn-outline-primary btn-sm" href="{{ listing.listing_url }}"
+             target="_blank" rel="noopener noreferrer">Ouvrir l'annonce d'origine</a>
+        {% endif %}
+        {% if product %}
+          <a class="btn btn-outline-secondary btn-sm" href="/product/{{ product.id }}">Fiche produit</a>
+        {% endif %}
+      </div></div>
+    </div>
+
+    <div class="col-lg-5">
+      <div class="card mi-card h-100"><div class="card-body">
+        <h2 class="h6 mb-3">Positionnement</h2>
+        <dl class="row small mb-3">
+          <dt class="col-7 fw-normal text-body-secondary">Prix median du produit</dt>
+          <dd class="col-5 text-end">{{ stats.median_price | money }}</dd>
+          <dt class="col-7 fw-normal text-body-secondary">Prix de marche estime</dt>
+          <dd class="col-5 text-end">{{ stats.estimated_market_price | money }}</dd>
+          <dt class="col-7 fw-normal text-body-secondary">Annonces comparables</dt>
+          <dd class="col-5 text-end">{{ stats.total_listings }}</dd>
+        </dl>
+        <h3 class="h6 mb-2">Historique du prix</h3>
+        <canvas id="listingHistoryChart" height="160" data-chart='{{ history | tojson }}'></canvas>
+      </div></div>
+    </div>
+  </div>
+{% elif product %}
+  <h1 class="h4 mb-1">{{ product.name }}</h1>
+  <p class="text-body-secondary small">
+    {{ product.brand or 'marque inconnue' }} &middot; {{ product.category or 'sans categorie' }}
+    &middot; {{ product.listings_count }} annonces
+  </p>
+  <div class="row g-3 mb-3">
+    <div class="col-md-3"><div class="card mi-card"><div class="card-body">
+      <div class="mi-kpi-label">Prix moyen</div>
+      <div class="mi-kpi-value">{{ stats.average_price | money }}</div></div></div></div>
+    <div class="col-md-3"><div class="card mi-card"><div class="card-body">
+      <div class="mi-kpi-label">Prix median</div>
+      <div class="mi-kpi-value">{{ stats.median_price | money }}</div></div></div></div>
+    <div class="col-md-3"><div class="card mi-card"><div class="card-body">
+      <div class="mi-kpi-label">Minimum</div>
+      <div class="mi-kpi-value text-success">{{ stats.min_price | money }}</div></div></div></div>
+    <div class="col-md-3"><div class="card mi-card"><div class="card-body">
+      <div class="mi-kpi-label">Maximum</div>
+      <div class="mi-kpi-value">{{ stats.max_price | money }}</div></div></div></div>
+  </div>
+  <div class="card mi-card mb-3"><div class="card-body">
+    <h2 class="h6 mb-3">Distribution des prix</h2>
+    <canvas id="priceDistributionChart" height="120" data-chart='{{ stats.distribution | tojson }}'></canvas>
+  </div></div>
+{% endif %}
+
+{% if similar %}
+  <h2 class="h6 mt-4 mb-2">Annonces comparables</h2>
+  <div class="table-responsive card mi-card">
+    <table class="table table-hover align-middle mb-0">
+      <thead><tr><th>Annonce</th><th>Ville</th><th>Etat</th><th class="text-end">Prix</th><th></th></tr></thead>
+      <tbody>
+        {% for item in similar %}
+          <tr>
+            <td class="mi-cell-title">{{ item.title }}</td>
+            <td>{{ item.location or '-' }}</td>
+            <td>{{ (item.condition or '-') | replace('_', ' ') }}</td>
+            <td class="text-end fw-semibold">{{ item.price | money }}</td>
+            <td class="text-end"><a class="btn btn-sm btn-outline-secondary" href="/listing/{{ item.id }}">Detail</a></td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+{% endif %}
+{% endblock %}

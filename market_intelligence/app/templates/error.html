@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block title %}Erreur {{ status_code }}{% endblock %}
+
+{% block content %}
+<div class="text-center py-5">
+  <p class="display-1 fw-bold text-body-secondary mb-0">{{ status_code }}</p>
+  <p class="lead">{{ detail }}</p>
+  <a class="btn btn-primary" href="/">Retour a la recherche</a>
+</div>
+{% endblock %}

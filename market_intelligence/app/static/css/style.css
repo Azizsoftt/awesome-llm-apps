@@ -1,0 +1,181 @@
+/* ==========================================================================
+   Market Intelligence Engine - feuille de style
+   Complete Bootstrap 5 : palette, cartes, indicateurs, carte Leaflet.
+   ========================================================================== */
+
+:root {
+  --mi-bg: #f4f6fb;
+  --mi-surface: #ffffff;
+  --mi-border: #e3e7ef;
+  --mi-primary: #1b5eb8;
+  --mi-primary-dark: #14488f;
+  --mi-text-muted: #6b7280;
+  --mi-shadow: 0 1px 2px rgba(16, 24, 40, .06), 0 8px 24px rgba(16, 24, 40, .05);
+  --mi-radius: .75rem;
+}
+
+body {
+  background-color: var(--mi-bg);
+  color: #111827;
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+}
+
+/* -- Navigation ---------------------------------------------------------- */
+
+.mi-navbar {
+  background: linear-gradient(90deg, var(--mi-primary-dark), var(--mi-primary));
+  box-shadow: var(--mi-shadow);
+}
+
+.mi-navbar .navbar-brand,
+.mi-navbar .nav-link,
+.mi-navbar .navbar-text {
+  color: rgba(255, 255, 255, .92);
+}
+
+.mi-navbar .nav-link:hover,
+.mi-navbar .nav-link:focus {
+  color: #ffffff;
+  text-decoration: underline;
+}
+
+.mi-navbar .navbar-toggler {
+  border-color: rgba(255, 255, 255, .4);
+}
+
+.mi-navbar .navbar-toggler-icon {
+  filter: invert(1) grayscale(100%) brightness(200%);
+}
+
+/* -- Bandeau d'accueil --------------------------------------------------- */
+
+.mi-hero {
+  background: var(--mi-surface);
+  border: 1px solid var(--mi-border);
+  border-radius: var(--mi-radius);
+  box-shadow: var(--mi-shadow);
+  padding: 1.5rem;
+}
+
+/* -- Cartes -------------------------------------------------------------- */
+
+.mi-card {
+  background: var(--mi-surface);
+  border: 1px solid var(--mi-border);
+  border-radius: var(--mi-radius);
+  box-shadow: var(--mi-shadow);
+}
+
+.mi-deal {
+  border-width: 1px;
+  border-left-width: 4px;
+  transition: transform .12s ease-in-out, box-shadow .12s ease-in-out;
+}
+
+.mi-deal:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 18px rgba(16, 24, 40, .12);
+}
+
+/* -- Indicateurs cles ---------------------------------------------------- */
+
+.mi-kpi-label {
+  font-size: .7rem;
+  font-weight: 600;
+  letter-spacing: .06em;
+  text-transform: uppercase;
+  color: var(--mi-text-muted);
+}
+
+.mi-kpi-value {
+  font-size: 1.6rem;
+  font-weight: 700;
+  line-height: 1.2;
+  margin-top: .15rem;
+}
+
+.mi-kpi-sub {
+  font-size: .78rem;
+  color: var(--mi-text-muted);
+}
+
+/* -- Tableaux ------------------------------------------------------------ */
+
+.table > thead th {
+  font-size: .72rem;
+  font-weight: 600;
+  letter-spacing: .04em;
+  text-transform: uppercase;
+  color: var(--mi-text-muted);
+  background-color: #fafbfe;
+  border-bottom: 1px solid var(--mi-border);
+}
+
+.mi-cell-title {
+  max-width: 22rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* -- Analyse IA ---------------------------------------------------------- */
+
+.mi-ai-result:empty::after {
+  content: "Lancez l'analyse pour obtenir l'interpretation qualitative du marche.";
+  color: var(--mi-text-muted);
+  font-size: .875rem;
+}
+
+.mi-ai-block {
+  border-left: 3px solid var(--mi-primary);
+  padding-left: .75rem;
+  margin-bottom: 1rem;
+}
+
+.mi-ai-list {
+  padding-left: 1.1rem;
+  margin-bottom: 0;
+  font-size: .875rem;
+}
+
+/* -- Carte Leaflet ------------------------------------------------------- */
+
+.mi-map {
+  height: 32rem;
+  width: 100%;
+  border-radius: calc(var(--mi-radius) - .25rem);
+}
+
+.mi-marker {
+  border: 2px solid #ffffff;
+  border-radius: 50%;
+  box-shadow: 0 0 0 1px rgba(16, 24, 40, .2);
+  height: 1rem;
+  width: 1rem;
+}
+
+.mi-marker-success { background-color: #198754; }
+.mi-marker-primary { background-color: #0d6efd; }
+.mi-marker-info    { background-color: #0dcaf0; }
+.mi-marker-warning { background-color: #ffc107; }
+.mi-marker-danger  { background-color: #dc3545; }
+
+.mi-popup dt { color: var(--mi-text-muted); font-weight: 400; }
+
+/* -- Pied de page -------------------------------------------------------- */
+
+.mi-footer {
+  border-top: 1px solid var(--mi-border);
+  background: var(--mi-surface);
+  color: var(--mi-text-muted);
+  padding: 1rem 0;
+  margin-top: 2rem;
+}
+
+/* -- Ecrans etroits ------------------------------------------------------ */
+
+@media (max-width: 575.98px) {
+  .mi-kpi-value { font-size: 1.3rem; }
+  .mi-map { height: 22rem; }
+  .mi-cell-title { max-width: 12rem; }
+}

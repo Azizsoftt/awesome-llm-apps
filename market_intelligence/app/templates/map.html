@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% block title %}Carte des annonces{% endblock %}
+
+{% block head_extra %}
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+{% endblock %}
+
+{% block content %}
+<h1 class="h4 mb-3">Carte des annonces</h1>
+
+<form class="row g-2 align-items-end mb-3" method="get" action="/map">
+  <div class="col-md-6">
+    <label for="query" class="form-label">Produit</label>
+    <input type="text" class="form-control" id="query" name="query" maxlength="120" required
+           placeholder="iPhone 13 128GB" value="{{ form.query or '' }}">
+  </div>
+  <div class="col-md-4">
+    <label for="location" class="form-label">Ville</label>
+    <select class="form-select" id="location" name="location">
+      <option value="">Toutes les villes</option>
+      {% for city in cities %}
+        <option value="{{ city }}" {% if form.location == city %}selected{% endif %}>{{ city }}</option>
+      {% endfor %}
+    </select>
+  </div>
+  <div class="col-md-2 d-grid">
+    <button class="btn btn-primary" type="submit">Afficher</button>
+  </div>
+</form>
+
+{% if not form.query %}
+  <div class="alert alert-info">Saisissez un produit pour localiser les annonces sur la carte.</div>
+{% elif not markers %}
+  <div class="alert alert-warning">Aucune annonce geolocalisee pour ces criteres.</div>
+{% else %}
+  <div class="card mi-card mb-3"><div class="card-body p-2">
+    <div id="map" class="mi-map" data-markers='{{ markers | tojson }}'></div>
+  </div></div>
+  <p class="small text-body-secondary">
+    Couleur du marqueur selon le score d'opportunite :
+    <span class="badge text-bg-success">90+</span>
+    <span class="badge text-bg-primary">75-89</span>
+    <span class="badge text-bg-info">60-74</span>
+    <span class="badge text-bg-warning">40-59</span>
+    <span class="badge text-bg-danger">&lt; 40</span>
+  </p>
+{% endif %}
+{% endblock %}
+
+{% block scripts_extra %}
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+{% endblock %}

@@ -1,0 +1,68 @@
+{# Bandeau d'indicateurs cles, partage par les resultats et le tableau de bord. #}
+<div class="row g-3 mi-kpis">
+  <div class="col-6 col-lg-3">
+    <div class="card mi-card h-100"><div class="card-body">
+      <div class="mi-kpi-label">Annonces</div>
+      <div class="mi-kpi-value">{{ result.stats.total_listings }}</div>
+      <div class="mi-kpi-sub">{{ result.stats.unique_sellers }} vendeurs distincts</div>
+    </div></div>
+  </div>
+  <div class="col-6 col-lg-3">
+    <div class="card mi-card h-100"><div class="card-body">
+      <div class="mi-kpi-label">Prix moyen</div>
+      <div class="mi-kpi-value">{{ result.stats.average_price | money }}</div>
+      <div class="mi-kpi-sub">median {{ result.stats.median_price | money }}</div>
+    </div></div>
+  </div>
+  <div class="col-6 col-lg-3">
+    <div class="card mi-card h-100"><div class="card-body">
+      <div class="mi-kpi-label">Meilleur prix</div>
+      <div class="mi-kpi-value text-success">{{ result.stats.min_price | money }}</div>
+      <div class="mi-kpi-sub">max {{ result.stats.max_price | money }}</div>
+    </div></div>
+  </div>
+  <div class="col-6 col-lg-3">
+    <div class="card mi-card h-100"><div class="card-body">
+      <div class="mi-kpi-label">Prix de marche</div>
+      <div class="mi-kpi-value">{{ result.stats.estimated_market_price | money }}</div>
+      <div class="mi-kpi-sub">{{ result.stats.most_common_range or 'fourchette indeterminee' }}</div>
+    </div></div>
+  </div>
+
+  <div class="col-6 col-lg-3">
+    <div class="card mi-card h-100"><div class="card-body">
+      <div class="mi-kpi-label">Concurrence</div>
+      <div class="mi-kpi-value">
+        <span class="badge {% if result.competition.level == 'HIGH' %}text-bg-danger
+              {% elif result.competition.level == 'MEDIUM' %}text-bg-warning
+              {% else %}text-bg-success{% endif %}">{{ result.competition.level }}</span>
+      </div>
+      <div class="mi-kpi-sub">score {{ result.competition.score }}/100</div>
+    </div></div>
+  </div>
+  <div class="col-6 col-lg-3">
+    <div class="card mi-card h-100"><div class="card-body">
+      <div class="mi-kpi-label">Opportunite</div>
+      <div class="mi-kpi-value">{{ result.opportunity_score }}<span class="fs-6">/100</span></div>
+      <div class="mi-kpi-sub">demande {{ result.competition.demand_score }}/100</div>
+    </div></div>
+  </div>
+  <div class="col-6 col-lg-3">
+    <div class="card mi-card h-100"><div class="card-body">
+      <div class="mi-kpi-label">Benefice estime</div>
+      <div class="mi-kpi-value {% if result.estimated_profit > 0 %}text-success{% else %}text-danger{% endif %}">
+        {{ result.estimated_profit | money }}
+      </div>
+      <div class="mi-kpi-sub">sur les meilleures affaires</div>
+    </div></div>
+  </div>
+  <div class="col-6 col-lg-3">
+    <div class="card mi-card h-100"><div class="card-body">
+      <div class="mi-kpi-label">ROI</div>
+      <div class="mi-kpi-value {% if result.profitability.roi > 0 %}text-success{% else %}text-danger{% endif %}">
+        {{ result.profitability.roi }} %
+      </div>
+      <div class="mi-kpi-sub">marge {{ result.profitability.profit_margin }} %</div>
+    </div></div>
+  </div>
+</div>

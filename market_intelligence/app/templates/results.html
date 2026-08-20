@@ -1,0 +1,149 @@
+{% extends "base.html" %}
+{% block title %}Resultats - {{ form.query }}{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-3">
+  <div>
+    <h1 class="h4 mb-1">{{ form.query }}</h1>
+    <p class="text-body-secondary mb-0 small">
+      {{ form.location or 'Toutes les villes' }}
+      {% if form.radius_km %}&middot; rayon {{ form.radius_km }} km{% endif %}
+      &middot; sources : {{ result.collectors_used | join(', ') or 'aucune' }}
+    </p>
+  </div>
+  <div class="btn-group">
+    <a class="btn btn-outline-secondary btn-sm" href="/analysis/{{ result.analysis_id }}">
+      <i class="bi bi-speedometer2"></i> Tableau de bord
+    </a>
+    <a class="btn btn-outline-secondary btn-sm"
+       href="/best-deals?query={{ form.query | urlencode }}&location={{ form.location or '' | urlencode }}">
+      <i class="bi bi-tags"></i> Meilleures affaires
+    </a>
+    <a class="btn btn-outline-secondary btn-sm"
+       href="/map?query={{ form.query | urlencode }}&location={{ form.location or '' | urlencode }}">
+      <i class="bi bi-geo-alt"></i> Carte
+    </a>
+  </div>
+</div>
+
+{% if result.stats.total_listings == 0 %}
+  <div class="alert alert-warning">
+    Aucune annonce ne correspond a ces criteres. Elargissez le rayon, retirez la fourchette de prix
+    ou essayez un libelle plus court.
+  </div>
+{% else %}
+
+  {% include "_kpis.html" %}
+
+  <div class="row g-3 mt-1">
+    <div class="col-lg-8">
+      <div class="card mi-card h-100">
+        <div class="card-body">
+          <h2 class="h6 mb-3">Distribution des prix</h2>
+          <canvas id="priceDistributionChart" height="140"
+                  data-chart='{{ result.stats.distribution | tojson }}'></canvas>
+          <p class="small text-body-secondary mt-2 mb-0">
+            Fourchette la plus frequente : <strong>{{ result.stats.most_common_range or '-' }}</strong>
+          </p>
+        </div>
+      </div>
+    </div>
+    <div class="col-lg-4">
+      <div class="card mi-card h-100">
+        <div class="card-body">
+          <h2 class="h6 mb-3">Concurrence</h2>
+          <canvas id="competitionChart" height="200"
+                  data-chart='{{ result.competition.components | tojson }}'></canvas>
+          <p class="small text-body-secondary mt-3 mb-0">{{ result.competition.summary }}</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-lg-6">
+      <div class="card mi-card h-100">
+        <div class="card-body">
+          <h2 class="h6 mb-3">Prix par ville</h2>
+          <canvas id="priceByCityChart" height="180"
+                  data-chart='{{ result.stats.price_by_city | tojson }}'></canvas>
+        </div>
+      </div>
+    </div>
+    <div class="col-lg-6">
+      <div class="card mi-card h-100">
+        <div class="card-body">
+          <h2 class="h6 mb-3">Evolution des prix</h2>
+          <canvas id="priceHistoryChart" height="180"
+                  data-chart='{{ result.stats.price_history | tojson }}'></canvas>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <h2 class="h5 mt-4 mb-3">Meilleures opportunites</h2>
+  <div class="row g-3">
+    {% for deal in result.best_deals[:6] %}
+      <div class="col-md-6 col-xl-4">{% include "_deal_card.html" %}</div>
+    {% else %}
+      <div class="col-12"><div class="alert alert-info mb-0">Aucune opportunite au-dessus du seuil.</div></div>
+    {% endfor %}
+  </div>
+
+  <div class="card mi-card mt-4">
+    <div class="card-body">
+      <div class="d-flex justify-content-between align-items-center mb-3">
+        <h2 class="h6 mb-0">Analyse IA</h2>
+        <button class="btn btn-sm btn-primary js-ai-analysis"
+                data-analysis-id="{{ result.analysis_id }}"
+                data-purchase-cost="{{ form.purchase_cost if form.purchase_cost is not none else '' }}"
+                data-transport-cost="{{ form.transport_cost if form.transport_cost is not none else '' }}"
+                data-repair-cost="{{ form.repair_cost if form.repair_cost is not none else '' }}"
+                data-other-costs="{{ form.other_costs if form.other_costs is not none else '' }}">
+          <i class="bi bi-stars"></i> Lancer l'analyse
+        </button>
+      </div>
+      {% if not ai_enabled %}
+        <div class="alert alert-secondary mb-3">
+          <strong>AI Analysis unavailable</strong> &mdash; renseignez <code>GOOGLE_API_KEY</code>
+          dans le fichier <code>.env</code> pour activer le commentaire qualitatif.
+          Tous les indicateurs ci-dessus restent calcules par le moteur statistique.
+        </div>
+      {% endif %}
+      <div id="aiResult" class="mi-ai-result"></div>
+    </div>
+  </div>
+
+  <h2 class="h5 mt-4 mb-3">Toutes les annonces ({{ result.listings | length }})</h2>
+  <div class="table-responsive card mi-card">
+    <table class="table table-hover align-middle mb-0">
+      <thead>
+        <tr>
+          <th>Annonce</th><th>Ville</th><th>Etat</th><th>Vendeur</th>
+          <th class="text-end">Prix</th><th class="text-end">Remise</th><th class="text-end">Score</th><th></th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for item in result.listings[:100] %}
+          <tr>
+            <td class="mi-cell-title" title="{{ item.title }}">{{ item.title }}</td>
+            <td>{{ item.location or '-' }}</td>
+            <td>{{ (item.condition or '-') | replace('_', ' ') }}</td>
+            <td>{{ item.seller_name or '-' }}</td>
+            <td class="text-end fw-semibold">{{ item.price | money }}</td>
+            <td class="text-end {% if item.discount_percentage and item.discount_percentage > 0 %}text-success{% endif %}">
+              {{ item.discount_percentage if item.discount_percentage is defined else '-' }}{% if item.discount_percentage is defined %} %{% endif %}
+            </td>
+            <td class="text-end">
+              {% if item.opportunity_score is defined %}
+                <span class="badge text-bg-{{ item.grade_color }}">{{ item.opportunity_score }}</span>
+              {% else %}-{% endif %}
+            </td>
+            <td class="text-end">
+              {% if item.id %}<a class="btn btn-sm btn-outline-secondary" href="/listing/{{ item.id }}">Detail</a>{% endif %}
+            </td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+{% endif %}
+{% endblock %}
